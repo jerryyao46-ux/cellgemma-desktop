@@ -53,13 +53,13 @@ jobs:
           $env:PYTHONPATH = 'C:\not-a-python'
           $env:PATH = "$env:WINDIR\System32;$env:WINDIR"
           $python = Join-Path $env:CELLGEMMA_PACKAGE 'runtime\python.exe'
-          & $python -I -B (Join-Path $env:CELLGEMMA_PACKAGE 'runtime-selftest.py') --output "$env:RUNNER_TEMP/runtime-acceptance"
+          & $python -I -B -X utf8 (Join-Path $env:CELLGEMMA_PACKAGE 'runtime-selftest.py') --output "$env:RUNNER_TEMP/runtime-acceptance"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Verify actual GUI and CSV H5AD imports from the installed path
         shell: pwsh
         run: |
           $python = Join-Path $env:CELLGEMMA_PACKAGE 'runtime\python.exe'
-          & $python -I -B scripts/verify_release_install.py --package "$env:CELLGEMMA_PACKAGE" --output "$env:RUNNER_TEMP/gui-acceptance" --fixture "$env:RUNNER_TEMP/runtime-acceptance/fixture.h5ad"
+          & $python -I -B -X utf8 scripts/verify_release_install.py --package "$env:CELLGEMMA_PACKAGE" --output "$env:RUNNER_TEMP/gui-acceptance" --fixture "$env:RUNNER_TEMP/runtime-acceptance/fixture.h5ad"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Preserve acceptance evidence
         if: always()

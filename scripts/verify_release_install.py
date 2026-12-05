@@ -61,6 +61,6 @@ def main():
     finally:
         if process.poll() is None:process.terminate();process.wait(timeout=15)
         (out/'report.json').write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf8')
-        print(json.dumps(report,ensure_ascii=False,indent=2))
+        print(json.dumps(report,ensure_ascii=True,indent=2))
 
 if __name__=='__main__':main()

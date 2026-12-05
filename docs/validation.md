@@ -70,7 +70,7 @@ Tahoe 到达 8192-token 预算，其结果覆盖完整重构行，但 Stage 1 �
 
 ## 1.2.0 成品可移植性与安装验收
 
-本地回归 **175项测试通过，另4个subtests通过**，含31项路径/启动错误场景，以及15项实际C#安装器/HTTP/Zip64集成测试。路径测试不修改系统权限；对只读路径的回退采用受控失败模拟，不把它描述为所有Windows ACL组合的实机验证。
+本地回归 **178项测试通过，另4个subtests通过**，含31项路径/启动错误场景，以及15项实际C#安装器/HTTP/Zip64集成测试。路径测试不修改系统权限；对只读路径的回退采用受控失败模拟，不把它描述为所有Windows ACL组合的实机验证。
 
 最终完整ZIP已在与开发目录不同、含中文和空格的位置独立解压，未使用软链接。清除开发工具PATH、污染PYTHONHOME/PYTHONPATH后，包内Python仍可导入Torch、Transformers、Qt、H5AD；实际加载的msvcp140/vcruntime140/vcruntime140_1均来自应用runtime目录。原生GUI正常退出，13个decoder目录、200个公开参考profile、完整15.6GB模型被正确发现，干净安装历史为0条。
 

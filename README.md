@@ -21,8 +21,8 @@ CellGemma Desktop 将 Google DeepMind 的 [CellGemma E4B](https://huggingface.co
 
 | 下载入口 | 内容 | 使用方式 |
 |---|---|---|
-| `CellGemma-Desktop-Setup-Full.exe` | 完整 GUI、隔离运行时、全部官方模型 | 推荐。安装器自动下载约19.3GB分卷，核验 SHA256 后安装；模型就绪后可离线推理 |
-| `CellGemma-Desktop-Setup-App.exe` | 完整 GUI 和运行时，不带模型 | 约3.8GB，适合已有模型或希望稍后在应用内下载模型的用户 |
+| [完整模型版安装器（推荐）](https://github.com/jerryyao46-ux/cellgemma-desktop/releases/download/v1.2.0/CellGemma-Desktop-Setup-Full.exe) | 完整 GUI、隔离运行时、全部官方模型 | 安装器自动下载约19.3GB分卷，核验 SHA256 后安装；模型就绪后可离线推理 |
+| [应用版安装器](https://github.com/jerryyao46-ux/cellgemma-desktop/releases/download/v1.2.0/CellGemma-Desktop-Setup-App.exe) | 完整 GUI 和运行时，不带模型 | 约3.8GB，适合已有模型或希望稍后在应用内下载模型的用户 |
 | `*.zip.001`、`*.zip.002` 等 | 上述安装包的分卷 | 安装器会自动处理；也可把同一版本的全部卷放在安装器旁进行离线安装 |
 | GitHub 自动生成的 `Source code` | 源代码 | 面向开发者，不是可双击运行的 Windows 程序 |
 
