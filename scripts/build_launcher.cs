@@ -8,8 +8,8 @@ using System.Reflection;
 [assembly: AssemblyTitle("CellGemma Desktop")]
 [assembly: AssemblyDescription("Offline Windows desktop launcher with an isolated bundled Python runtime")]
 [assembly: AssemblyProduct("CellGemma Desktop")]
-[assembly: AssemblyVersion("1.1.1.0")]
-[assembly: AssemblyFileVersion("1.1.1.0")]
+[assembly: AssemblyVersion("1.2.0.0")]
+[assembly: AssemblyFileVersion("1.2.0.0")]
 
 internal static class Launcher
 {

@@ -133,3 +133,21 @@ def test_job_exception(api):
 
 def test_bad_device(api):
     assert call(api, '/api/model/load', {'device': 'invalid'})[0] == 400
+
+
+@pytest.mark.parametrize('abort_at', ['headers', 'body'])
+def test_browser_disconnect_does_not_raise_secondary_http_error(tmp_path, abort_at):
+    import types
+    service = Service(tmp_path)
+    server, _ = make_server(service, tmp_path)
+    handler = server.RequestHandlerClass.__new__(server.RequestHandlerClass)
+    handler.send_response = lambda status: None
+    handler.send_header = lambda *args: None
+    def abort(*args):
+        raise ConnectionAbortedError('browser closed during response')
+    handler.end_headers = abort if abort_at == 'headers' else lambda: None
+    handler.wfile = types.SimpleNamespace(write=abort)
+    try:
+        handler.send(200, {'fixture': True})
+    finally:
+        server.server_close()

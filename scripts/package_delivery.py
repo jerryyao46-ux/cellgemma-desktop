@@ -99,27 +99,28 @@ def main():
     source = collect_source()
     audit_source(source)
     records = [create_zip(OUT/f'CellGemma-Desktop-v{release}-OpenSource.zip', source, f'CellGemma-Desktop-v{release}')]
-    if not args.source_only and (args.app or args.include_model):
+    flavors = ([False] if args.app else []) + ([True] if args.include_model else [])
+    for include_model in ([] if args.source_only else flavors):
         files = []
         # Runtime validation logs can contain local paths; only public docs and app files ship.
         for file in sorted(APP.rglob('*')):
             if not file.is_file() or not include_file(file): continue
             relative = file.relative_to(APP)
             if relative.parts[0] in ('data', 'validation'): continue
-            if relative.name in ('VALIDATION.md', 'PACKAGING-VALIDATION.md'): continue
-            if relative.parts[0] == 'models' and not args.include_model: continue
+            if relative.name in ('VALIDATION.md', 'PACKAGING-VALIDATION.md', 'startup-error.txt', 'launcher-error.txt'): continue
+            if relative.parts[0] == 'models' and not include_model: continue
             if '.invalid-' in file.name: continue
             files.append((file, relative))
         metadata = json.loads((APP/'dependency-manifest.json').read_text(encoding='utf-8'))
-        metadata['model_included'] = bool(args.include_model)
-        note = 'Complete offline package: model weights included.' if args.include_model else 'Application/runtime only: download model weights in the app before inference.'
+        metadata['model_included'] = include_model
+        note = 'Complete offline package: model weights included.' if include_model else 'Application/runtime only: download model weights in the app before inference.'
         extra = {'dependency-manifest.json': json.dumps(metadata, ensure_ascii=False, indent=2),
                  'DISTRIBUTION.txt': f'CellGemma Desktop {release}\n{note}\nKeep the entire folder together.\nSource code: Apache-2.0; see LICENSE and NOTICE.\n'}
-        if not args.include_model:
+        if not include_model:
             readme = (APP/'PORTABLE-README.txt').read_text(encoding='utf-8')
             readme = readme.replace('此完整发行目录已包含全部模型权重，首次启动无需重新下载。', '此应用包不含模型权重，请在模型管理中下载。')
             extra['PORTABLE-README.txt'] = readme
-        suffix = 'Full' if args.include_model else 'App'
+        suffix = 'Full' if include_model else 'App'
         records.append(create_zip(OUT/f'CellGemma-Desktop-v{release}-Windows-x64-{suffix}.zip', files, 'CellGemma Desktop', extra))
     manifest = OUT / f'checksums-v{release}.json'
     manifest.write_text(json.dumps({'version': release, 'source_audit': 'passed', 'artifacts': records}, ensure_ascii=False, indent=2), encoding='utf-8')

@@ -41,6 +41,9 @@ tools/qa/*
 node_modules/
 /design/
 /publish/
+/repository/
+/promotion/
+/00_项目入口与维护.md
 validation/
 research/
 private/

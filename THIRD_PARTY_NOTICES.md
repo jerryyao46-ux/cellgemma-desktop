@@ -20,6 +20,8 @@
 
 第三方 wheel 的 `.dist-info` 及其 `licenses`、`LICENSE`、`COPYING`、`NOTICE` 文件随运行时保留，位于 `runtime/Lib/site-packages` 或运行时实际使用的包目录。CPython 的许可随 runtime 保留。Qt / PySide6 使用其开源发行许可；QtWebEngine 包含 Chromium 及其第三方许可声明。用户可以检查、替换兼容的第三方运行时组件，应用源码没有限制其调试和重链接。
 
+发行目录将 PySide6 wheel 随附的 Microsoft C++ 可再发行 DLL 放到包内解释器旁，保障 Torch 在 Qt 之前导入时能使用应用本地运行库。CPython 自带的 vcruntime 仍保留；各文件来源及 SHA256 记录在 dependency-manifest.json 的 app_local_msvc 项中，不从开发机 System32 抽取 DLL。
+
 模型文件通过固定 revision 下载并校验 SHA256（LFS对象）或 Git blob SHA1（小文件）。验证清单在 `models/google-cellgemma-e4b/manifest.json`。研究者数据、输入表格和本地运行结果不上传至本项目开发者。
 
 ## Public chemical lookup / PubChem

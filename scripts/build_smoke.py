@@ -17,11 +17,14 @@ ROOT = Path(__file__).resolve().parents[1]
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--gui', action='store_true')
+    parser.add_argument('--package', type=Path, help='Actual unpacked application directory to test')
+    parser.add_argument('--output', type=Path, help='Evidence directory outside the application')
+    parser.add_argument('--fixture', type=Path, help='Existing H5AD fixture to import')
     args = parser.parse_args()
-    package = ROOT / 'release' / 'CellGemma Desktop'
+    package = (args.package or ROOT / 'release' / 'CellGemma Desktop').resolve()
     exe = package / 'CellGemma Desktop.exe'
-    output = ROOT / 'build' / 'portable' / ('gui-' if args.gui else 'api-')
-    output = output.with_name(output.name + uuid.uuid4().hex[:8])
+    output = args.output or ROOT / 'build' / 'portable' / ('gui-' if args.gui else 'api-')
+    output = output.with_name(output.name + uuid.uuid4().hex[:8]).resolve()
     output.mkdir(parents=True)
     port_file = output / 'port.json'
     command = [str(exe), '--port-file', str(port_file), '--data-root', str(output / 'appdata'), '--model-dir', str(output / 'no-model')]
@@ -32,6 +35,8 @@ def main():
     # These poisoned variables must have no influence on the bundled interpreter.
     env = dict(os.environ, PYTHONHOME=r'C:\not-a-python', PYTHONPATH=r'C:\not-a-python', VIRTUAL_ENV=r'C:\not-a-venv')
     process = subprocess.Popen(command, cwd=str(output), env=env)
+    manifest = json.loads((package / 'dependency-manifest.json').read_text(encoding='utf-8'))
+    versions = {item['name'].lower().replace('_','-'): item['version'] for item in manifest['packages']}
     report = {'executable': str(exe), 'command': command, 'launcher_pid': process.pid, 'checks': {}}
     try:
         deadline = time.monotonic() + 45
@@ -56,8 +61,8 @@ def main():
             report['checks'][route] = {'status': code, 'result': parsed}
             if route == '/api/status':
                 assert parsed['model']['loaded'] is False
-                assert parsed['environment']['torch'] == '2.11.0+cu128'
-                assert parsed['environment']['transformers'] == '5.26.0'
+                assert parsed['environment']['torch'] == versions['torch']
+                assert parsed['environment']['transformers'] == versions['transformers']
             if route == '/api/catalog':
                 assert len(parsed['datasets']) == 13
         code, body = request('/', auth=False)
@@ -73,7 +78,7 @@ def main():
         imported = json.loads(body)
         assert imported['genes_count'] == 3 and imported['cells_count'] == 2
         report['checks']['csv_import'] = {'status': code, 'result': imported}
-        fixture = ROOT / 'build' / 'portable' / 'selftest' / 'fixture.h5ad'
+        fixture = args.fixture or ROOT / 'build' / 'portable' / 'selftest' / 'fixture.h5ad'
         if fixture.exists():
             code, body = request('/api/import?name=fixture.h5ad&scale=log1p', fixture.read_bytes(), 'application/octet-stream')
             imported = json.loads(body)

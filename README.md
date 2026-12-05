@@ -15,6 +15,19 @@ CellGemma Desktop 将 Google DeepMind 的 [CellGemma E4B](https://huggingface.co
 
 </details>
 
+## Windows 成品下载
+
+无需安装 Python 或 Node.js：到 **[GitHub Releases](https://github.com/jerryyao46-ux/cellgemma-desktop/releases/latest)** 下载安装器。
+
+| 下载入口 | 内容 | 使用方式 |
+|---|---|---|
+| `CellGemma-Desktop-Setup-Full.exe` | 完整 GUI、隔离运行时、全部官方模型 | 推荐。安装器自动下载约19.3GB分卷，核验 SHA256 后安装；模型就绪后可离线推理 |
+| `CellGemma-Desktop-Setup-App.exe` | 完整 GUI 和运行时，不带模型 | 约3.8GB，适合已有模型或希望稍后在应用内下载模型的用户 |
+| `*.zip.001`、`*.zip.002` 等 | 上述安装包的分卷 | 安装器会自动处理；也可把同一版本的全部卷放在安装器旁进行离线安装 |
+| GitHub 自动生成的 `Source code` | 源代码 | 面向开发者，不是可双击运行的 Windows 程序 |
+
+安装器普通用户即可运行，默认安装至用户本地目录，不依赖原开发目录；会先检查目标路径长度、可写权限与空间，不覆盖已有安装或研究数据。完整版本建议预留55GB，应用版预留12GB。下载中断可恢复，损坏或缺少分卷会明确报错。项目未使用商业代码签名证书，Windows 可能显示未知发布者；发布页提供校验信息。
+
 ## 工作台能力
 
 - **四类扰动，13 套 decoder。** 药物、遗传、细胞因子与临床处理使用各自的输入模板及数据集表达解码器。
@@ -24,6 +37,7 @@ CellGemma Desktop 将 Google DeepMind 的 [CellGemma E4B](https://huggingface.co
 - **科研展示。** 明暗主题、结果专注模式与独立 SVG 导图，矢量文件内嵌当前主题色和科学标注，不依赖外部字体或样式表。
 - **本地任务管理。** CPU / CUDA 设备选择、模型下载与校验、进度、取消、历史记录和内存释放。
 - **独立桌面应用。** PySide6 / QtWebEngine 窗口与 loopback API；模型准备后可离线推理。网络用于用户触发的模型下载和 PubChem 查询。
+- **可迁移安装。** 界面与模型按应用位置查找，数据默认保存在可写的便携目录；目录只读时回退 `%LOCALAPPDATA%/CellGemmaDesktop/data`，不丢失随包模型发现。
 
 | 扰动类型 | 数据集 / decoder |
 |---|---|

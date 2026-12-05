@@ -88,7 +88,34 @@ def copy_distribution(dist, destination):
     return {'name': dist.metadata['Name'], 'version': dist.version, 'files': count, 'bytes': size}
 
 
+def bundle_app_local_msvc(runtime: Path):
+    """Keep wheel-distributed Microsoft C++ DLLs beside the Python executable.
+
+    torch can be imported before Qt; it must not depend on a development machine's
+    System32 MSVC redistributable. CPython's newer vcruntime files stay untouched.
+    """
+    source = runtime / 'Lib' / 'site-packages' / 'PySide6'
+    names = ('msvcp140.dll', 'msvcp140_1.dll', 'msvcp140_2.dll',
+             'msvcp140_codecvt_ids.dll', 'concrt140.dll', 'vcomp140.dll',
+             'vcamp140.dll', 'vccorlib140.dll')
+    if not (source / 'msvcp140.dll').is_file():
+        raise FileNotFoundError('The installed PySide6 wheel does not include the required app-local MSVC DLL')
+    copied = []
+    for name in names:
+        if (source / name).is_file():
+            copy_file(source / name, runtime / name)
+            copied.append({'file': name, 'source': 'PySide6 wheel', 'sha256': hashlib.sha256((runtime/name).read_bytes()).hexdigest()})
+    manifest_path = OUTPUT / 'dependency-manifest.json'
+    if manifest_path.exists():
+        manifest = json.loads(manifest_path.read_text(encoding='utf-8'))
+        manifest['app_local_msvc'] = copied
+        manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding='utf-8')
+    return copied
+
+
 def sync_app():
+    if (OUTPUT / 'runtime').is_dir():
+        bundle_app_local_msvc(OUTPUT / 'runtime')
     if not (ROOT / 'web' / 'index.html').is_file():
         raise FileNotFoundError('web/index.html is not ready; rerun --sync-app after frontend completion')
     copy_file(ROOT / 'main.py', OUTPUT / 'main.py')
@@ -104,15 +131,17 @@ def sync_app():
     icon = ROOT / 'web' / 'icon.ico'
     if icon.is_file():
         command.append('/win32icon:' + str(icon))
+    desktop_manifest = ROOT / 'scripts' / 'desktop.manifest'
+    command.append('/win32manifest:' + str(desktop_manifest))
     launcher_source = ROOT / 'scripts' / 'build_launcher.cs'
     command.append(str(launcher_source))
-    input_hashes = {'source_sha256': hashlib.sha256(launcher_source.read_bytes()).hexdigest(), 'icon_sha256': hashlib.sha256(icon.read_bytes()).hexdigest() if icon.is_file() else None}
+    input_hashes = {'source_sha256': hashlib.sha256(launcher_source.read_bytes()).hexdigest(), 'icon_sha256': hashlib.sha256(icon.read_bytes()).hexdigest() if icon.is_file() else None, 'manifest_sha256': hashlib.sha256(desktop_manifest.read_bytes()).hexdigest()}
     fingerprint = BUILD / 'launcher-fingerprint.json'
     previous = json.loads(fingerprint.read_text(encoding='utf-8')) if fingerprint.is_file() else None
     if previous != input_hashes or not (OUTPUT / 'CellGemma Desktop.exe').is_file():
         subprocess.run(command, check=True)
         fingerprint.write_text(json.dumps(input_hashes, indent=2), encoding='utf-8')
-    (OUTPUT / 'CellGemma Desktop.exe.config').write_text('<?xml version="1.0" encoding="utf-8"?><configuration><startup><supportedRuntime version="v4.0" sku=".NETFramework,Version=v4.8"/></startup></configuration>\n', encoding='utf-8')
+    (OUTPUT / 'CellGemma Desktop.exe.config').write_text('<?xml version="1.0" encoding="utf-8"?><configuration><startup><supportedRuntime version="v4.0" sku=".NETFramework,Version=v4.8"/></startup><runtime><AppContextSwitchOverrides value="Switch.System.IO.UseLegacyPathHandling=false;Switch.System.IO.BlockLongPaths=false"/></runtime></configuration>\n', encoding='utf-8')
     files = [OUTPUT / 'main.py', OUTPUT / 'CellGemma Desktop.exe', OUTPUT / 'CellGemma Desktop.exe.config', OUTPUT / 'runtime-selftest.py']
     files.extend(OUTPUT / name for name in ('README.md', 'THIRD_PARTY_NOTICES.md', 'THIRD_PARTY_NOTICES.txt', 'LICENSE', 'LICENSE.txt', 'NOTICE', 'CONTRIBUTING.md', 'SECURITY.md', 'CHANGELOG.md') if (OUTPUT / name).is_file())
     for name in ('cellgemma', 'web', 'licenses', 'license', 'docs'):

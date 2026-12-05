@@ -10,15 +10,20 @@ import sys
 import threading
 
 
+_startup_state_root = None
+
+
 def app_paths():
     if getattr(sys, 'frozen', False):
-        return Path(sys.executable).resolve().parent, Path(sys._MEIPASS) / 'web'
-    root = Path(__file__).resolve().parent
+        root = Path(sys.executable).resolve().parent
+    else:
+        root = Path(__file__).resolve().parent
     return root, root / 'web'
 
 
-def main():
-    parser = argparse.ArgumentParser(description='CellGemma Desktop for Windows')
+def main(argv=None):
+    global _startup_state_root
+    parser = argparse.ArgumentParser(description='CellGemma Desktop for Windows', allow_abbrev=False)
     parser.add_argument('--headless', action='store_true', help='Start local API for automated tests')
     parser.add_argument('--port', type=int, default=0)
     parser.add_argument('--port-file', type=Path)
@@ -28,9 +33,14 @@ def main():
     parser.add_argument('--exit-after', type=int, default=0)
     parser.add_argument('--download-model', action='store_true')
     parser.add_argument('--download-source', choices=('modelscope', 'huggingface'), default='modelscope')
-    args = parser.parse_args()
-    root, web = app_paths()
-    root = args.data_root or root
+    args = parser.parse_args(argv)
+    _startup_state_root = args.data_root
+    app_root, _ = app_paths()
+    _startup_state_root = args.data_root if args.data_root is not None else app_root
+    from cellgemma.paths import choose_paths
+    paths = choose_paths(app_root, args.data_root, args.model_dir)
+    root, web = paths.state_root, paths.web_dir
+    _startup_state_root = root
     os.environ.setdefault('HF_HUB_DISABLE_TELEMETRY', '1')
     os.environ.setdefault('HF_HUB_DISABLE_IMPLICIT_TOKEN', '1')
     os.environ.setdefault('TOKENIZERS_PARALLELISM', 'false')
@@ -48,10 +58,10 @@ def main():
     logging.basicConfig(level=logging.INFO, handlers=[log], format='%(asctime)s %(levelname)s %(name)s %(message)s')
     if args.download_model:
         from cellgemma.downloads import download_model
-        download_model(args.model_dir or root / 'models' / 'google-cellgemma-e4b', lambda s,p: print(s, flush=True), source=args.download_source)
+        download_model(paths.model_dir, lambda s,p: print(s, flush=True), source=args.download_source)
         return 0
     from cellgemma.server import Service, make_server
-    service = Service(root, args.model_dir)
+    service = Service(root, model_dir=paths.model_dir)
     server, token = make_server(service, web, args.port)
     address = f'http://127.0.0.1:{server.server_port}'
     url = address + '/#token=' + token
@@ -149,17 +159,87 @@ def main():
     return code
 
 
-if __name__ == '__main__':
+def _startup_log_candidates(state_root=None):
+    """Work even if path selection, CLI parsing, or package imports failed."""
+    if state_root is not None:
+        try:
+            yield Path(state_root).expanduser().resolve() / 'data' / 'logs' / 'startup-error.txt'
+        except Exception:
+            pass
     try:
-        sys.exit(main())
+        local = os.environ.get('LOCALAPPDATA')
+        base = Path(local).expanduser() if local else Path.home() / 'AppData' / 'Local'
+        yield base.resolve() / 'CellGemmaDesktop' / 'data' / 'logs' / 'startup-error.txt'
+    except Exception:
+        pass
+    try:
+        import tempfile
+        yield Path(tempfile.gettempdir()) / 'CellGemmaDesktop' / 'startup-error.txt'
+    except Exception:
+        pass
+
+
+def _show_startup_error(message):
+    import ctypes
+    ctypes.windll.user32.MessageBoxW(None, message, 'CellGemma Desktop', 0x10)
+
+
+def report_startup_error(detail, state_root=None, *, gui=False):
+    """Best effort only: no reporting failure may replace the original error."""
+    saved, attempted = None, []
+    for path in _startup_log_candidates(state_root):
+        if path in attempted:
+            continue
+        attempted.append(path)
+        try:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(detail, encoding='utf-8')
+            saved = path
+            break
+        except Exception:
+            pass
+    if saved is not None:
+        location = f'详细信息已写入：\n{saved}'
+    else:
+        location = '日志文件写入失败，请复制下方原始错误。'
+        if attempted:
+            location += '\n尝试位置：\n' + '\n'.join(map(str, attempted))
+    message = f'程序启动出现问题。\n{location}\n\n{detail}'
+    for stream in (sys.stderr, sys.__stderr__):
+        try:
+            if stream is not None:
+                stream.write(message + '\n')
+                stream.flush()
+                break
+        except Exception:
+            pass
+    if gui:
+        try:
+            _show_startup_error(message)
+        except Exception:
+            pass
+    return saved
+
+
+def run(argv=None):
+    """Protect pre-parser startup too, without blocking unattended commands."""
+    global _startup_state_root
+    _startup_state_root = None
+    arguments = list(sys.argv[1:] if argv is None else argv)
+    automated = {'--headless', '--download-model', '--screenshot', '--exit-after', '--help', '-h'}
+    gui = not any(arg.split('=', 1)[0] in automated for arg in arguments)
+    try:
+        return main(arguments)
     except Exception:
         import traceback
         detail = traceback.format_exc()
-        root, _ = app_paths()
-        (root / 'startup-error.txt').write_text(detail, encoding='utf-8')
         try:
-            import ctypes
-            ctypes.windll.user32.MessageBoxW(None, f'程序启动出现问题，详细信息已写入：\n{root / "startup-error.txt"}\n\n{detail[-1500:]}', 'CellGemma Desktop', 0x10)
+            report_startup_error(detail, _startup_state_root, gui=gui)
         except Exception:
+            # Even a broken reporter must leave the original traceback intact.
             pass
         raise
+
+
+if __name__ == '__main__':
+    sys.exit(run())

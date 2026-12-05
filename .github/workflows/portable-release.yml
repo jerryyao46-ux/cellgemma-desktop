@@ -1,0 +1,74 @@
+name: Published Windows application acceptance
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Existing public release version without v
+        required: true
+        default: "1.2.0"
+
+permissions:
+  contents: read
+
+jobs:
+  install-from-public-release:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    env:
+      HF_HUB_OFFLINE: "1"
+      TRANSFORMERS_OFFLINE: "1"
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download published App installer and verify checksum
+        shell: pwsh
+        env:
+          RELEASE_VERSION: ${{ inputs.version }}
+        run: |
+          if ($env:RELEASE_VERSION -notmatch '^\d+\.\d+\.\d+$') { throw 'Invalid version' }
+          $base = "https://github.com/${{ github.repository }}/releases/download/v$env:RELEASE_VERSION"
+          $setup = Join-Path $env:RUNNER_TEMP 'CellGemma-Desktop-Setup-App.exe'
+          Invoke-WebRequest "$base/CellGemma-Desktop-Setup-App.exe" -OutFile $setup
+          Invoke-WebRequest "$base/SHA256SUMS-release.txt" -OutFile "$env:RUNNER_TEMP/checksums.txt"
+          $line = Get-Content "$env:RUNNER_TEMP/checksums.txt" | Where-Object { $_ -match '  CellGemma-Desktop-Setup-App\.exe$' }
+          if (-not $line) { throw 'Installer checksum is missing' }
+          $expected = ($line -split '\s+')[0]
+          if ((Get-FileHash $setup -Algorithm SHA256).Hash.ToLowerInvariant() -ne $expected) { throw 'Installer checksum mismatch' }
+      - name: Install actual release without development dependencies
+        shell: pwsh
+        run: |
+          $target = 'D:\a\CGApp'
+          $report = Join-Path $env:RUNNER_TEMP 'install-report.json'
+          $setup = Join-Path $env:RUNNER_TEMP 'CellGemma-Desktop-Setup-App.exe'
+          $proc = Start-Process -FilePath $setup -ArgumentList @('--install','--target',$target,'--report',('"'+$report+'"'),'--no-launch') -PassThru -Wait
+          if ($proc.ExitCode -ne 0) { if (Test-Path $report) { Get-Content $report }; throw 'Published installer failed' }
+          $install = Get-Content $report -Raw | ConvertFrom-Json
+          if (-not $install.success -or -not $install.archive_verified) { throw 'Install verification failed' }
+          "CELLGEMMA_PACKAGE=$($install.final_path)" | Out-File $env:GITHUB_ENV -Append -Encoding utf8
+      - name: Verify bundled CPU and native DLL runtime with poisoned Python environment
+        shell: pwsh
+        run: |
+          $env:PYTHONHOME = 'C:\not-a-python'
+          $env:PYTHONPATH = 'C:\not-a-python'
+          $env:PATH = "$env:WINDIR\System32;$env:WINDIR"
+          $python = Join-Path $env:CELLGEMMA_PACKAGE 'runtime\python.exe'
+          & $python -I -B (Join-Path $env:CELLGEMMA_PACKAGE 'runtime-selftest.py') --output "$env:RUNNER_TEMP/runtime-acceptance"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Verify actual GUI and CSV H5AD imports from the installed path
+        shell: pwsh
+        run: |
+          $python = Join-Path $env:CELLGEMMA_PACKAGE 'runtime\python.exe'
+          & $python -I -B scripts/verify_release_install.py --package "$env:CELLGEMMA_PACKAGE" --output "$env:RUNNER_TEMP/gui-acceptance" --fixture "$env:RUNNER_TEMP/runtime-acceptance/fixture.h5ad"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Preserve acceptance evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: published-app-acceptance
+          retention-days: 7
+          path: |
+            ${{ runner.temp }}/install-report.json
+            ${{ runner.temp }}/runtime-acceptance/runtime-selftest.json
+            ${{ runner.temp }}/gui-acceptance/report.json
+            ${{ runner.temp }}/gui-acceptance/desktop.png

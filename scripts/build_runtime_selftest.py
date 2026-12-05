@@ -19,7 +19,7 @@ def main():
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
     root = Path(sys.executable).resolve().parent.parent
-    assert (root / 'runtime' / 'python314._pth').is_file(), 'Must run using bundled runtime/python.exe'
+    assert (root / 'runtime' / f'python{sys.version_info.major}{sys.version_info.minor}._pth').is_file(), 'Must run using bundled runtime/python.exe'
     os.environ['HF_HUB_OFFLINE'] = '1'
     os.environ['TRANSFORMERS_OFFLINE'] = '1'
     os.environ['HF_HUB_DISABLE_TELEMETRY'] = '1'
@@ -33,6 +33,22 @@ def main():
             assert path.is_relative_to(root), (package, str(path))
             report['packages'][package] = {'version': importlib.metadata.version(package), 'file': str(path)}
         import torch
+        if os.name == 'nt':
+            import ctypes
+            kernel = ctypes.WinDLL('kernel32', use_last_error=True)
+            kernel.GetModuleHandleW.argtypes = [ctypes.c_wchar_p]
+            kernel.GetModuleHandleW.restype = ctypes.c_void_p
+            kernel.GetModuleFileNameW.argtypes = [ctypes.c_void_p, ctypes.c_wchar_p, ctypes.c_ulong]
+            kernel.GetModuleFileNameW.restype = ctypes.c_ulong
+            native = {}
+            for dll in ('msvcp140.dll', 'vcruntime140.dll', 'vcruntime140_1.dll'):
+                handle = kernel.GetModuleHandleW(dll)
+                assert handle, f'Required native runtime is not loaded: {dll}'
+                buffer = ctypes.create_unicode_buffer(32768)
+                assert kernel.GetModuleFileNameW(handle, buffer, len(buffer))
+                native[dll] = buffer.value
+                assert Path(buffer.value).resolve().is_relative_to(root), (dll, buffer.value)
+            report['checks']['app_local_msvc_loaded'] = native
         import numpy as np
         import anndata
         import pandas as pd

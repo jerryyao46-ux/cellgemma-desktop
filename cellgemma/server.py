@@ -285,10 +285,12 @@ def make_server(service, web_dir, port=0):
             self.send_header('Content-Security-Policy', "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; frame-ancestors 'none'")
             for k, v in (extra or {}).items():
                 self.send_header(k, v)
-            self.end_headers()
             try:
+                self.end_headers()
                 self.wfile.write(data)
-            except (BrokenPipeError, ConnectionResetError):
+            except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
+                # Closing/reloading a browser cancels in-flight HTTP responses.
+                # Do not attempt to send a second error response to that socket.
                 pass
         def auth(self):
             expected_host = f'127.0.0.1:{self.server.server_port}'
