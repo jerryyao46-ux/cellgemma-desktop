@@ -39,10 +39,13 @@ def main():
   with path.open('rb') as f:
    for b in iter(lambda:f.read(8*1024**2),b''):h.update(b)
   assert h.hexdigest()==item['sha256']
-  old=existing.get(item['name'])
-  if old and old['size']==item['bytes'] and old.get('digest')=='sha256:'+item['sha256']:
-   print('Verified existing asset:',item['name'],flush=True);return
-  subprocess.run(['gh','release','upload',tag,str(path),'--repo',a.repository,'--clobber'],check=True)
+  current=json.loads(subprocess.check_output(['gh','release','view',tag,'--repo',a.repository,'--json','assets'],text=True))
+  old=next((x for x in current['assets'] if x['name']==item['name']),None)
+  if old:
+   if old['size']==item['bytes'] and old.get('digest')=='sha256:'+item['sha256']:
+    print('Verified existing asset:',item['name'],flush=True);return
+   raise RuntimeError('Existing release asset differs; preserve it for review: '+item['name'])
+  subprocess.run(['gh','release','upload',tag,str(path),'--repo',a.repository],check=True)
   print('Uploaded exact asset:',item['name'],flush=True)
  with ThreadPoolExecutor(max_workers=3) as pool:list(pool.map(upload,manifest['parts']))
  print('All exact Full release parts are uploaded and match the original installer manifest.',flush=True)

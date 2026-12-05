@@ -18,6 +18,7 @@ def main():
     parser.add_argument('--tag',required=True)
     parser.add_argument('--workers',type=int,default=3)
     parser.add_argument('--report',type=Path,required=True)
+    parser.add_argument('--stop-after-current',type=Path,help='Sentinel checked before starting each queued upload')
     args=parser.parse_args()
     gh=str(args.gh.resolve());root=args.assets.resolve()
     approved=[]
@@ -29,6 +30,8 @@ def main():
     if any(p.stat().st_size>=2*1024**3 for p in approved):raise ValueError('Asset exceeds GitHub 2GiB limit')
     result=[]
     def upload(p):
+        if args.stop_after_current and args.stop_after_current.exists():
+            return {'name':p.name,'bytes':p.stat().st_size,'uploaded':False,'deferred':True}
         print('Uploading '+p.name,flush=True)
         for attempt in range(3):
             command=[gh,'release','upload',args.tag,str(p),'--repo',args.repository,'--clobber']
@@ -42,6 +45,7 @@ def main():
     raw=subprocess.check_output([gh,'release','view',args.tag,'--repo',args.repository,'--json','assets,url,isDraft'],text=True,encoding='utf8')
     remote=json.loads(raw);by_name={p['name']:p for p in remote['assets']}
     for record in result:
+        if not record['uploaded']: continue
         assert record['name'] in by_name
         assert by_name[record['name']]['size']==record['bytes']
     args.report.parent.mkdir(parents=True,exist_ok=True)
