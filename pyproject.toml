@@ -1,0 +1,55 @@
+[build-system]
+requires = ["setuptools==81.0.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cellgemma-desktop"
+version = "1.1.1"
+description = "A local Windows research workspace for CellGemma perturbation prediction"
+readme = "README.md"
+requires-python = ">=3.12"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE", "THIRD_PARTY_NOTICES.md", "licenses/Apache-2.0.txt"]
+authors = [{name = "CellGemma Desktop contributors"}]
+keywords = ["cellgemma", "single-cell", "perturbation", "bioinformatics", "desktop"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "Operating System :: Microsoft :: Windows",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Scientific/Engineering :: Bio-Informatics",
+]
+dependencies = [
+    "torch==2.11.0",
+    "transformers==5.26.0",
+    "accelerate==1.16.0",
+    "PySide6==6.12.0",
+    "anndata==0.12.16",
+    "h5py==3.16.0",
+    "numpy==2.4.4",
+    "scipy==1.17.1",
+    "pandas==2.3.3",
+    "psutil==7.2.2",
+    "huggingface-hub==2.6.0",
+    "hf-xet==1.8.0",
+    "safetensors==0.8.0",
+    "pillow==12.2.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest==9.1.1"]
+
+# The desktop is launched from a source checkout with `python main.py`.
+# This Python package is not a standalone distribution of the Qt/web assets.
+[tool.setuptools]
+include-package-data = false
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["cellgemma", "cellgemma.*"]
+exclude = ["tests*", "scripts*", "web*", "models*", "runtime*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

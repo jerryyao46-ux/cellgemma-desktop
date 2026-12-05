@@ -1,0 +1,43 @@
+CellGemma Desktop
+Copyright 2026 CellGemma Desktop contributors
+
+This independent desktop application is distributed under the Apache License,
+Version 2.0. See LICENSE for the full text.
+
+Google CellGemma
+---------------
+CellGemma E4B and its published model assets are provided by Google DeepMind.
+The upstream model card declares the Apache License, Version 2.0:
+https://huggingface.co/google/cellgemma-e4b/blob/6212145e0131d3744171739ea5232afc6aaa7c76/README.md
+
+The Google CellGemma Perturbation Studio reference implementation is published
+with an Apache-2.0 declaration:
+https://huggingface.co/spaces/google/cellgemma/blob/main/README.md
+https://huggingface.co/spaces/google/cellgemma/tree/main
+
+The application's cellgemma/engine.py adapts the published input preamble,
+Gemma turn format, ExpressionDecoder architecture and forward computation,
+mean-global construction, and 12-dimensional decoding features. Google retains
+attribution for that upstream work. Application-specific changes include Windows
+CPU/CUDA device selection, cancellation, input validation, duplicate-gene
+handling, custom-control intersections, observed-expression comparison and
+traceable result exports. The demo Space's short-output 550-list-length
+heuristic is not used. These adaptations are documented in the source and in
+THIRD_PARTY_NOTICES.md; they do not change the upstream model weights.
+
+The model checkpoint, tokenizer, controls, knowledge-graph sentences, mean-global
+calibration files and decoder weights are downloaded separately from the source
+repository. Preserve their upstream license and attribution when redistributing
+those assets.
+
+Project identity and other components
+------------------------------------
+CellGemma Desktop is an independent application, not an official release of,
+or endorsed by, Google, Google DeepMind or 1cellbio. Model names identify
+compatibility; this notice grants no trademark rights.
+
+Python, PySide6/QtWebEngine, PyTorch, Transformers and other runtime components
+retain their own licenses. See THIRD_PARTY_NOTICES.md and the original license
+files and package metadata in any redistributed runtime.
+
+This NOTICE is informational and does not modify the Apache License.

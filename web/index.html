@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#4F46E5">
+  <meta name="description" content="CellGemma Desktop：在 Windows 本地运行 Google CellGemma，探索细胞对扰动的转录响应。">
+  <title>CellGemma Desktop · 细胞扰动工作台</title>
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="alternate icon" href="/icon.ico" sizes="any">
+  <script src="/theme-init.js"></script>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <svg class="icon-library" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-cpu" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="3"/><rect x="9" y="9" width="6" height="6" rx="1"/><path d="M9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-5-5 5 5-5 5"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4m-5 5 5-5 5 5M4 16v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="m8 4 12 8-12 8Z"/></symbol>
+    <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 3v17h17M8 15v-4m5 4V7m5 8v-6"/></symbol>
+    <symbol id="i-scatter" viewBox="0 0 24 24"><path d="M4 3v17h17"/><circle cx="8" cy="14" r="1"/><circle cx="11" cy="10" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="17" cy="6" r="1"/></symbol>
+    <symbol id="i-table" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 8V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h4"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10v1"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 8a8 8 0 1 0 0 8M20 3v5h-5"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 3h7v7m0-7L10 14m-1-9H4a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-5"/></symbol>
+    <symbol id="i-flask" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6L4 19a1 1 0 0 0 1 2h14a1 1 0 0 0 1-2L14 9V3M7 15h10"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.5 14A8.5 8.5 0 0 1 10 3.5 8.5 8.5 0 1 0 20.5 14Z"/></symbol>
+    <symbol id="i-focus" viewBox="0 0 24 24"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/><circle cx="12" cy="12" r="3"/></symbol>
+  </defs></svg>
+  <a class="skip-link" href="#main">跳到工作区</a>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#" aria-label="CellGemma 工作台" data-view="workspace">
+        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M20 4C30 4 36 11 35 21S27 37 17 35 3 27 5 17 12 4 20 4Z"/><path d="M20 10c7 0 12 5 11 12s-7 11-14 9S9 24 10 18s4-8 10-8Z"/><circle cx="21" cy="20" r="5"/><circle cx="31" cy="10" r="3"/></svg></span>
+        <span><strong>CellGemma</strong><small>DESKTOP / WINDOWS</small></span>
+      </a>
+      <div class="nav-caption">研究空间</div>
+      <nav class="main-nav" aria-label="主导航">
+        <button type="button" class="nav-item active" data-view="workspace" aria-current="page" aria-label="细胞扰动推理"><svg class="icon"><use href="#i-grid"/></svg><span>细胞扰动推理</span><span class="nav-dot"></span></button>
+        <button type="button" class="nav-item" data-view="history" aria-label="运行记录"><svg class="icon"><use href="#i-clock"/></svg><span>运行记录</span><span id="history-count" class="nav-count" hidden></span></button>
+        <button type="button" class="nav-item" data-view="model" aria-label="模型与环境"><svg class="icon"><use href="#i-cpu"/></svg><span>模型与环境</span></button>
+      </nav>
+      <div class="sidebar-research"><span class="eyebrow">IN SILICO · IN CONTEXT</span><div class="cell-decoration" aria-hidden="true"><i></i><i></i><i></i></div><h2>从细胞背景<br>到扰动响应。</h2><p>Google CellGemma 驱动的<br>本地转录组推理工作台</p></div>
+      <div class="sidebar-bottom">
+        <button class="side-model" data-view="model"><span class="status-dot" id="side-model-dot"></span><span><strong id="side-model-title">正在连接服务</strong><small id="side-model-detail">检查本地模型状态</small></span><svg class="icon"><use href="#i-arrow"/></svg></button>
+        <div class="local-label"><span class="status-dot muted"></span> 本地运行 <span id="sidebar-version">Windows</span></div>
+      </div>
+    </aside>
+    <div class="main-shell">
+      <header class="topbar">
+        <div class="breadcrumb">研究空间 <span>/</span> <strong id="breadcrumb-current">细胞扰动推理</strong></div>
+        <div class="topbar-right">
+          <span class="connection" id="connection-status"><span class="status-dot"></span>连接中</span>
+          <button class="theme-toggle" id="theme-toggle" type="button" aria-label="切换到浅色主题"><svg class="icon theme-sun" aria-hidden="true"><use href="#i-sun"/></svg><svg class="icon theme-moon" aria-hidden="true"><use href="#i-moon"/></svg><span id="theme-label">深色</span></button>
+          <span class="product-tag">WINDOWS</span>
+        </div>
+      </header>
+      <main id="main" tabindex="-1">
+        <div id="connection-banner" class="notice error" role="alert" hidden></div>
+        <section id="job-banner" class="job-banner" aria-label="当前任务" aria-live="polite" hidden>
+          <div class="job-symbol"><span class="spinner"></span></div><div class="job-info"><div class="job-heading"><strong id="job-title">准备任务</strong><span id="job-percent"></span></div><p id="job-stage">等待服务响应</p><div class="progress-track"><div id="job-progress"></div></div></div><button id="cancel-job" class="button subtle small"><svg class="icon"><use href="#i-stop"/></svg>取消任务</button>
+        </section>
+        <section class="page-view" id="view-workspace">
+          <div class="page-heading workspace-hero">
+            <div class="hero-copy"><div class="eyebrow"><span class="eyebrow-line"></span>CELL PERTURBATION WORKSPACE</div><h1>细胞扰动推理<span class="title-dot">.</span></h1><p>定义细胞背景，探索化学与遗传扰动下的基因表达响应。</p></div>
+            <div class="hero-optics" aria-hidden="true">
+              <svg viewBox="0 0 360 160" fill="none"><defs><linearGradient id="cell-membrane" x1="80" y1="14" x2="270" y2="149" gradientUnits="userSpaceOnUse"><stop stop-color="#4F46E5" stop-opacity=".45"/><stop offset=".55" stop-color="#0891B2" stop-opacity=".12"/><stop offset="1" stop-color="#4F46E5" stop-opacity=".5"/></linearGradient><radialGradient id="cell-core"><stop stop-color="#FFFFFF" stop-opacity=".95"/><stop offset=".45" stop-color="#A5B4FC" stop-opacity=".6"/><stop offset="1" stop-color="#4F46E5" stop-opacity=".1"/></radialGradient></defs><ellipse cx="194" cy="89" rx="130" ry="50" stroke="currentColor" stroke-opacity=".1" transform="rotate(-16 194 89)"/><path d="M134 25C165 9 214 22 245 52S270 107 232 134 152 145 122 120 100 43 134 25Z" fill="url(#cell-membrane)" stroke="currentColor" stroke-opacity=".28"/><path d="M143 36C175 19 215 32 238 58S254 105 225 125 158 131 135 111 118 51 143 36Z" stroke="currentColor" stroke-opacity=".18"/><ellipse cx="187" cy="82" rx="37" ry="34" fill="url(#cell-core)" stroke="currentColor" stroke-opacity=".2"/><ellipse cx="188" cy="81" rx="19" ry="17" stroke="currentColor" stroke-opacity=".35"/><circle cx="189" cy="80" r="6" fill="currentColor" fill-opacity=".48"/><path d="m231 45 40-24h30M143 111l-38 22H71" stroke="currentColor" stroke-opacity=".25"/><circle cx="231" cy="45" r="3" fill="currentColor" fill-opacity=".55"/><circle cx="143" cy="111" r="3" fill="currentColor" fill-opacity=".55"/><circle cx="269" cy="108" r="8" stroke="currentColor" stroke-opacity=".23"/><path d="M73 46h12m-6-6v12M300 87h10m-5-5v10" stroke="currentColor" stroke-opacity=".3"/></svg>
+              <span>抽象细胞示意 · 非实验数据</span>
+            </div>
+            <div class="hero-actions"><div class="heading-note"><span class="status-dot ready"></span><span>真实模型推理<strong>数据与计算留在本机</strong></span></div><button id="focus-results" type="button" class="button subtle small" aria-pressed="false"><svg class="icon"><use href="#i-focus"/></svg><span id="focus-label">专注结果</span></button></div>
+          </div>
+          <div class="workspace-grid">
+          <form id="prediction-form" class="configuration-rail" novalidate>
+            <div class="configuration-heading"><div><span class="eyebrow">EXPERIMENT SETUP</span><h2>实验配置</h2></div><span class="rail-index" title="在配置面板内滚动，完成三个步骤"><span class="rail-step-range">01—03</span><span class="rail-scroll-cue">向下配置 ↓</span></span></div>
+            <div class="context-tabs" role="tablist" aria-label="细胞背景类别"><button type="button" class="context-tab active" role="tab" aria-selected="true" data-group="cell"><span>细胞系</span><small>Cell lines</small></button><button type="button" class="context-tab" role="tab" aria-selected="false" data-group="primary"><span>原代细胞</span><small>Primary</small></button><button type="button" class="context-tab" role="tab" aria-selected="false" data-group="clinical"><span>临床微环境</span><small>Clinical TME</small></button><div class="context-caption" id="catalog-caption">正在读取数据集目录</div></div>
+            <div class="workflow-grid">
+              <section class="card step-card"><div class="step-heading"><span class="step-number">01</span><div><h2>细胞背景与基线</h2><p>选择模型上下文</p></div><svg class="icon step-icon"><use href="#i-grid"/></svg></div>
+                <label for="dataset">数据集 <span id="dataset-size" class="field-meta"></span></label><select id="dataset" name="dataset" disabled><option value="">正在加载目录…</option></select>
+                <label for="control-index">对照基线</label><select id="control-index" name="control_index"><option value="-1">参考对照均值 · log-space mean</option></select><p id="control-help" class="control-help" hidden></p>
+                <details class="import-details"><summary>导入自有表达数据 <span>可选</span></summary><div class="import-options"><label for="import-scale">表达量类型</label><select id="import-scale"><option value="log1p">已归一化 log1p</option><option value="counts">原始计数 counts</option></select><label for="target-sum" class="counts-option" hidden>每细胞归一化总量</label><input id="target-sum" class="counts-option" type="number" min="1" value="10000" list="normalization-targets" hidden><datalist id="normalization-targets"><option value="10000"><option value="1000000"></datalist><p class="counts-option normalization-note" hidden>归一化总量由实验方案决定，请与所选解码器的训练预处理口径匹配。</p></div>
+                  <div class="upload-row"><label class="upload-button" for="baseline-file"><svg class="icon"><use href="#i-upload"/></svg><span>对照基线</span><input id="baseline-file" type="file" accept=".csv,.tsv,.h5ad" data-import="baseline"></label><button type="button" class="text-button remove-import" data-remove="baseline" hidden>移除</button></div><p id="baseline-status" class="upload-status">CSV / TSV / H5AD</p>
+                  <div class="upload-row"><label class="upload-button" for="observed-file"><svg class="icon"><use href="#i-upload"/></svg><span>实测扰动数据</span><input id="observed-file" type="file" accept=".csv,.tsv,.h5ad" data-import="observed"></label><button type="button" class="text-button remove-import" data-remove="observed" hidden>移除</button></div><p id="observed-status" class="upload-status">用于实测值与预测值对照</p>
+                </details>
+              </section>
+              <section class="card step-card perturbation-card"><div class="step-heading"><span class="step-number">02</span><div><h2>定义扰动</h2><p>指定干预条件</p></div><svg class="icon step-icon"><use href="#i-flask"/></svg></div>
+                <div class="segmented" role="tablist" aria-label="扰动类型"><button type="button" class="active" role="tab" aria-selected="true" data-kind="chemical">化学</button><button type="button" role="tab" aria-selected="false" data-kind="genetic">CRISPR</button><button type="button" role="tab" aria-selected="false" data-kind="cytokine">细胞因子</button><button type="button" role="tab" aria-selected="false" data-kind="clinical">临床</button></div>
+                <div class="example-row" id="example-row"><button id="fill-example" type="button" class="text-button">填入官方示例参数</button><span id="example-caption">Tahoe · Panobinostat</span></div>
+                <div data-perturb-panel="chemical"><label for="chemical-name">化合物名称 / PubChem CID</label><div class="input-action"><input id="chemical-name" type="text" placeholder="例如 Panobinostat" autocomplete="off"><button id="chemical-lookup" type="button" title="联网查询 PubChem" aria-label="联网查询 PubChem"><svg class="icon"><use href="#i-search"/></svg></button></div><label for="chemical-smiles">SMILES <span class="field-meta">手动填写或联网查询</span></label><textarea id="chemical-smiles" rows="2" placeholder="填写化合物的 SMILES 表达式" spellcheck="false"></textarea><label for="chemical-concentration">浓度 <span class="field-meta">必填，含单位</span></label><input id="chemical-concentration" type="text" placeholder="例如 10 nM"></div>
+                <div data-perturb-panel="genetic" hidden><label for="genetic-genes">靶基因</label><textarea id="genetic-genes" rows="3" placeholder="填写基因符号，以逗号或换行分隔&#10;例如 TP53, MYC" spellcheck="false"></textarea><p class="field-help">按所选数据集的训练模板描述基因扰动：HepG2 / Jurkat / K562 / RPE1 为 CRISPRi，Norman 为 CRISPRa。</p></div>
+                <div data-perturb-panel="cytokine" hidden><label for="cytokine-name">细胞因子 · HGNC 基因符号</label><textarea id="cytokine-name" rows="3" placeholder="例如 IFNG, IL6&#10;多个基因以逗号或换行分隔" spellcheck="false"></textarea><p class="field-help">使用人类标准基因符号；模型通过官方知识图谱构造细胞因子条件。请勿填写蛋白别名或未支持的剂量参数。</p></div>
+                <div data-perturb-panel="clinical" hidden><label for="clinical-treatment">临床条件 / 处理描述</label><input id="clinical-treatment" type="text" placeholder="用单行文本描述临床状态或干预条件"><p class="field-help">条件描述将传递给临床微环境数据集的模型模板。运行前需导入匹配的真实对照表达数据。</p></div>
+              </section>
+              <section class="card step-card run-card"><div class="step-heading"><span class="step-number">03</span><div><h2>运行推理</h2><p>在本地计算扰动响应</p></div><svg class="icon step-icon"><use href="#i-cpu"/></svg></div>
+                <div class="run-model"><span class="model-monogram">Cg</span><div><strong>Google CellGemma</strong><span id="run-model-status">检查模型状态中</span></div><span class="status-dot" id="run-model-dot"></span></div>
+                <div class="run-settings"><label for="device">计算设备</label><select id="device"><option value="auto">自动选择 · 优先 GPU</option><option value="cuda">NVIDIA GPU · CUDA</option><option value="cpu">CPU</option></select></div>
+                <details class="advanced-settings"><summary>推理参数 <span id="parameter-summary">8,192 tokens · T 0.7</span></summary><div class="parameter-grid"><div><label for="max-tokens">最大生成 tokens</label><select id="max-tokens"><option value="128">128</option><option value="512">512</option><option value="2048">2,048</option><option value="8192" selected>8,192</option></select></div><div><label for="temperature">温度</label><input id="temperature" type="number" value="0.7" min="0" max="2" step="0.1"></div><div><label for="seed">随机种子</label><input id="seed" type="number" value="42" min="0" max="2147483647" step="1"></div></div><p class="field-help">较小的 token 上限可能截断输出；结果中保留实际生成参数。</p></details>
+                <div class="run-bottom"><button id="run-prediction" class="button primary run-button" type="submit" disabled><svg class="icon"><use href="#i-play"/></svg><span>正在连接服务</span><svg class="icon arrow"><use href="#i-arrow"/></svg></button><p id="run-hint" class="run-hint">首次使用需下载并加载模型</p></div>
+              </section>
+            </div>
+          </form>
+          <section id="results-panel" class="card result-card" aria-labelledby="results-title" tabindex="-1"><div class="results-heading"><div><span class="eyebrow">EXPRESSION LANDSCAPE</span><h2 id="results-title">扰动响应</h2></div><div class="result-actions" id="result-actions" hidden><button type="button" class="button subtle small" id="copy-parameters"><svg class="icon"><use href="#i-copy"/></svg>复制参数</button><button type="button" class="button subtle small" id="export-json">JSON</button><button type="button" class="button subtle small" id="export-svg" disabled><svg class="icon"><use href="#i-download"/></svg>SVG</button><button type="button" class="button subtle small" id="export-csv"><svg class="icon"><use href="#i-download"/></svg>CSV</button></div><span class="result-placeholder-label" id="empty-result-label"><span class="status-dot muted"></span>等待推理</span></div>
+            <div class="result-empty" id="result-empty">
+              <div class="empty-cell" aria-hidden="true"><svg viewBox="0 0 260 220" fill="none"><defs><radialGradient id="empty-membrane"><stop offset=".42" stop-color="#4F46E5" stop-opacity=".025"/><stop offset=".85" stop-color="#4F46E5" stop-opacity=".12"/><stop offset="1" stop-color="#0891B2" stop-opacity=".22"/></radialGradient></defs><path d="M66 49C94 21 155 21 191 52S225 140 195 172 117 206 76 181 34 83 66 49Z" fill="url(#empty-membrane)" stroke="currentColor" stroke-opacity=".35"/><path d="M74 58C100 33 150 32 181 59S211 136 185 164 120 190 84 169 45 88 74 58Z" stroke="currentColor" stroke-opacity=".18"/><ellipse cx="130" cy="108" rx="40" ry="37" fill="currentColor" fill-opacity=".035" stroke="currentColor" stroke-opacity=".3"/><ellipse cx="132" cy="106" rx="23" ry="21" stroke="currentColor" stroke-opacity=".45"/><circle cx="132" cy="106" r="7" fill="currentColor" fill-opacity=".65"/><path d="m180 58 34-27h25M77 164l-25 25H20" stroke="currentColor" stroke-opacity=".35"/><circle cx="180" cy="58" r="3" fill="currentColor"/><circle cx="77" cy="164" r="3" fill="currentColor"/><path d="M28 61h10m-5-5v10M220 169h10m-5-5v10" stroke="currentColor" stroke-opacity=".3"/><ellipse cx="131" cy="111" rx="112" ry="68" transform="rotate(-26 131 111)" stroke="currentColor" stroke-opacity=".12" stroke-dasharray="3 5"/></svg></div>
+              <span class="empty-kicker">READY FOR YOUR NEXT QUESTION</span><h3>让细胞响应成为可读的数据</h3><p>完成左侧三步，查看基因表达变化、预测对照与残差分析。</p>
+              <button type="button" class="button subtle" id="open-latest-result" disabled><svg class="icon"><use href="#i-clock"/></svg>打开最近一次结果<svg class="icon"><use href="#i-arrow"/></svg></button>
+              <span class="empty-truth">仅显示真实模型输出 · 当前尚无推理结果</span><span class="illustration-caption">抽象细胞装饰示意，不代表实验数据</span>
+            </div>
+            <div id="result-content" hidden><div id="result-notice" class="notice warning" hidden></div><div class="result-summary" id="result-summary"></div><div class="result-tabs" role="tablist" aria-label="结果分析"><button class="active" data-result-tab="difference" role="tab" aria-selected="true"><svg class="icon"><use href="#i-chart"/></svg>差异表达</button><button data-result-tab="scatter" role="tab" aria-selected="false"><svg class="icon"><use href="#i-scatter"/></svg>表达对照</button><button data-result-tab="residual" role="tab" aria-selected="false"><svg class="icon"><use href="#i-chart"/></svg>残差分析</button><button data-result-tab="table" role="tab" aria-selected="false"><svg class="icon"><use href="#i-table"/></svg>基因明细</button></div>
+              <div class="result-toolbar"><div class="search-field"><svg class="icon"><use href="#i-search"/></svg><input id="gene-search" type="search" placeholder="搜索基因符号…" aria-label="搜索基因"></div><label for="result-sort" class="sr-only">排序</label><select id="result-sort"><option value="abs-delta">按变化绝对值</option><option value="delta-desc">按变化量降序</option><option value="predicted-desc">按预测值降序</option><option value="gene-asc">按基因名称</option></select><label for="top-n" class="top-label">显示</label><select id="top-n"><option value="20">前 20 个</option><option value="50">前 50 个</option><option value="100">前 100 个</option><option value="all">全部基因</option></select><span id="filtered-count" class="field-meta"></span></div>
+              <div id="chart-context" class="chart-context"></div><div id="chart-container" class="chart-container"></div><div id="table-container" class="table-container" hidden></div><div id="chart-footnote" class="chart-footnote"></div>
+              <div class="raw-details"><details><summary>原始基因输出 <span>Raw gene output</span></summary><pre id="raw-output" tabindex="0"></pre></details><details><summary>模型输入提示 <span>Prompt</span></summary><pre id="raw-prompt" tabindex="0"></pre></details><details><summary>参数与可追溯元数据 <span>Metadata</span></summary><pre id="raw-metadata" tabindex="0"></pre></details></div>
+            </div>
+          </section>
+          </div>
+        </section>
+        <section class="page-view" id="view-history" hidden><div class="page-heading"><div><div class="eyebrow">REPRODUCIBLE RESEARCH</div><h1>运行记录</h1><p>回看已完成的本地推理，追溯参数与基因表达结果。</p></div><button class="button subtle" id="refresh-history"><svg class="icon"><use href="#i-refresh"/></svg>刷新记录</button></div><div id="history-content" class="card history-card"><div class="panel-empty">正在读取本地记录…</div></div></section>
+        <section class="page-view" id="view-model" hidden><div class="page-heading"><div><div class="eyebrow">LOCAL MODEL & COMPUTE</div><h1>模型与环境</h1><p>管理模型权重、计算设备与本地运行环境。</p></div><button class="button subtle" id="refresh-status"><svg class="icon"><use href="#i-refresh"/></svg>刷新状态</button></div><div class="model-grid"><section class="card model-detail-card"><div class="model-card-top"><span class="model-monogram large">Cg</span><div><span class="eyebrow">GOOGLE RESEARCH</span><h2>CellGemma</h2><p>细胞扰动响应预测模型</p></div><span id="model-state-badge" class="badge">检查中</span></div><p class="model-description">模型在本机运行，结合细胞背景与扰动条件生成基因表达预测。首次使用下载官方模型文件；推理前将权重加载至所选设备。</p><dl class="model-properties"><div><dt>模型目录</dt><dd id="model-path">—</dd></div><div><dt>下载大小</dt><dd id="model-size">—</dd></div><div><dt>当前设备</dt><dd id="model-device">—</dd></div></dl><label for="download-source">下载源</label><select id="download-source"><option value="modelscope" selected>ModelScope 镜像 · 国内推荐</option><option value="huggingface">Hugging Face 官方</option></select><p class="field-help" style="margin-bottom:18px">两源均按 Google 固定版本摘要校验；镜像支持 HTTP 断点续传，HF 保留已完成文件。</p><label for="model-device-select">加载设备</label><select id="model-device-select"><option value="auto">自动选择 · 优先 GPU</option><option value="cuda">NVIDIA GPU · CUDA</option><option value="cpu">CPU</option></select><div class="model-actions"><button class="button primary" id="download-model"><svg class="icon"><use href="#i-download"/></svg>下载模型</button><button class="button primary" id="load-model"><svg class="icon"><use href="#i-cpu"/></svg>加载模型</button><button class="button subtle" id="unload-model">卸载内存</button></div><p class="field-help">卸载内存释放计算资源，保留已下载的模型文件。“校验与修复”核对文件哈希，仅重新下载损坏或缺失文件。</p></section><section class="card environment-card"><div class="section-heading"><svg class="icon"><use href="#i-cpu"/></svg><h2>运行环境</h2></div><dl id="environment-list" class="environment-list"><div><dt>环境信息</dt><dd>等待本地服务</dd></div></dl><div class="environment-note"><svg class="icon"><use href="#i-info"/></svg><p>CPU 模式的推理时间通常更长。CUDA 依赖可用的 NVIDIA 显卡、驱动及对应 PyTorch 安装。</p></div></section></div><section class="card provenance-card"><h2>来源与方法</h2><p>这是面向 Windows 的独立桌面实现，并非 Google 或 1Cellbio 官方发布，模型来自 Google CellGemma。输出按实际结果展示，不以示例数据代替预测。下载模型与手动查询 PubChem 需要网络连接。</p><div class="source-links"><a href="https://huggingface.co/google/cellgemma-e4b" target="_blank" rel="noopener noreferrer">官方模型与使用条款<svg class="icon"><use href="#i-external"/></svg></a><a href="https://huggingface.co/spaces/google/cellgemma/tree/main" target="_blank" rel="noopener noreferrer">CellGemma 项目来源<svg class="icon"><use href="#i-external"/></svg></a></div></section></section>
+        <footer class="page-footer"><span>CellGemma Desktop <span id="footer-version"></span><span class="footer-divider">/</span> Windows 本地工作台</span><a href="https://huggingface.co/google/cellgemma-e4b" target="_blank" rel="noopener noreferrer">模型来源 · Google CellGemma <svg class="icon"><use href="#i-external"/></svg></a></footer>
+      </main>
+    </div>
+  </div>
+  <div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="false"></div>
+  <noscript><div class="noscript">此工作台需要启用 JavaScript 才能连接本地推理服务。</div></noscript>
+</body>
+</html>
