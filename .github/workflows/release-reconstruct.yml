@@ -41,6 +41,14 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/cloud-release"
+          ready=0
+          for attempt in $(seq 1 40); do
+            count=$(gh release view "v$RELEASE_VERSION" --repo "$GITHUB_REPOSITORY" --json assets --jq '[.assets[] | select(.state == "uploaded") | select(.name | test("-App.zip.[0-9]{3}$"))] | length')
+            if [[ "$count" == "3" ]]; then ready=1; break; fi
+            echo "Waiting for three verified App volumes ($count uploaded)..."
+            sleep 30
+          done
+          [[ "$ready" == "1" ]]
           gh release download "v$RELEASE_VERSION" --repo "$GITHUB_REPOSITORY" --pattern '*-App.zip.*' --pattern 'full-reconstruction-recipe.json' --pattern 'full-reconstruction-patch.bin' --pattern 'manifest-full.json' --dir "$RUNNER_TEMP/cloud-release"
           python scripts/reconstruct_release.py --help
       - name: Reconstruct and upload exact full assets
