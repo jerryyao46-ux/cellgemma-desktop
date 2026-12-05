@@ -1,0 +1,57 @@
+name: Reconstruct exact full Windows release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Draft release version without v
+        required: true
+        default: "1.2.0"
+
+permissions:
+  contents: write
+
+jobs:
+  reconstruct-and-upload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 80
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RELEASE_VERSION: ${{ inputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate tag and free unused ephemeral runner SDK space
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$RELEASE_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          # These literal SDK paths belong only to this disposable GitHub VM.
+          for target in /usr/local/lib/android /usr/share/dotnet; do
+            if [[ -d "$target" ]]; then
+              [[ "$(readlink -f "$target")" == "$target" ]]
+              sudo rm -rf -- "$target"
+            fi
+          done
+          df -h "$RUNNER_TEMP"
+      - name: Download exact application and reconstruction recipe
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/cloud-release"
+          gh release download "v$RELEASE_VERSION" --repo "$GITHUB_REPOSITORY" --pattern '*-App.zip.*' --pattern 'full-reconstruction-recipe.json' --pattern 'full-reconstruction-patch.bin' --pattern 'manifest-full.json' --dir "$RUNNER_TEMP/cloud-release"
+          python scripts/reconstruct_release.py --help
+      - name: Reconstruct and upload exact full assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          python scripts/cloud_reconstruct_runner.py --directory "$RUNNER_TEMP/cloud-release" --repository "$GITHUB_REPOSITORY" --version "$RELEASE_VERSION"
+      - name: Preserve verified reconstruction summary
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: exact-release-reconstruction
+          path: ${{ runner.temp }}/cloud-release/reconstruction-report.json
+          retention-days: 7
