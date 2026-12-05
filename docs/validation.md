@@ -76,7 +76,9 @@ Tahoe 到达 8192-token 预算，其结果覆盖完整重构行，但 Stage 1 �
 
 同一完整ZIP再通过**生产Full安装器**从11个旁置分卷离线安装：141.27秒，11/11卷和完整ZIP SHA256通过，解压29,574个文件，下载字节为0，无覆盖既有安装、无残留暂存目录。安装器产物继续通过隔离运行时与原生GUI检查；从新安装位置运行真实128-token K562/MYC短预算预测，得到18,238行，生成10.42秒、含加载总计约34.26秒，明确保留truncated=true。这只证明安装到推理链路连通，不是生物学准确率测试。
 
-[GitHub全新Windows源码CI](https://github.com/jerryyao46-ux/cellgemma-desktop/actions/runs/47499986328)已成功，覆盖依赖安装、安装器测试、Python编译和JS语法。公开Release的另机下载、安装和GUI验收使用手动工作流 `Published Windows application acceptance`，其最终结果另行记录；源码CI成功不自动代表该成品验收成功。
+[GitHub全新Windows源码CI](https://github.com/jerryyao46-ux/cellgemma-desktop/actions/runs/47499986328)已成功，覆盖依赖安装、安装器测试、Python编译和JS语法。
+
+**[公开Release的全新Windows机器验收也已通过](https://github.com/jerryyao46-ux/cellgemma-desktop/actions/runs/47502996039)**：无认证下载正式App安装器，检查发布SHA256，下载实际3.83GB分卷并安装，然后用包内Python执行CPU tiny fixture、MSVC DLL来源检查、原生GUI、CSV/H5AD导入与正常退出。应用实际安装在 `D:\a\CGApp\CellGemma Desktop`，而非开发者路径；没有安装项目开发依赖。首次运行中应用已通过全部行为断言，验收脚本在英文Windows的CP1252控制台打印中文报告时退出；修正测试输出编码后整条工作流通过，已发布安装器与所有大包字节未改变。该异机验收不含GPU或完整模型生物学评估。
 
 ## 复现方式
 
