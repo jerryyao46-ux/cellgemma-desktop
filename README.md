@@ -136,6 +136,12 @@ node --check web/app.js
 
 Node.js 只用于开发期 JavaScript 语法检查，桌面运行不依赖 Node.js。Windows CI 执行单元测试、Python 编译和 JavaScript 语法检查，不下载模型、不使用 GPU。参与开发见 [CONTRIBUTING.md](CONTRIBUTING.md)；报告漏洞与处理敏感数据见 [SECURITY.md](SECURITY.md)。
 
+## 致谢
+
+感谢 **[1Cellbio](https://1cellbio.com/)** 分享的 CellGemma Lab 产品演示与应用思路，为本项目探索本地化、可视化的细胞扰动研究工作流提供了启发。
+
+同时感谢 **Google DeepMind** 开放 CellGemma 模型与参考实现，使这一独立 Windows 科研工作台得以构建。
+
 ## 来源与许可
 
 应用源码采用 **Apache License 2.0**，作者为 **CellGemma Desktop contributors**。本项目是独立应用，并非 Google、Google DeepMind 或 1cellbio 的官方发布。模型名称用于标识兼容模型。
