@@ -4,7 +4,7 @@
 
 CellGemma Desktop 将 Google DeepMind 的 [CellGemma E4B](https://huggingface.co/google/cellgemma-e4b) 两阶段模型带到桌面：导入对照表达，配置扰动，查看重构表达与残差，并保留可追溯的输入、参数和模型版本。原创明暗双主题界面以结果分析为中心，**首次启动默认深色**，并记忆用户手动选择的主题；推理在本机完成。
 
-[快速开始](#快速开始) · [数据与结果](docs/data-and-results.md) · [验证记录](docs/validation.md) · [构建说明](docs/building.md) · [参与贡献](CONTRIBUTING.md)
+[GitHub 仓库](https://github.com/jerryyao46-ux/cellgemma-desktop) · [快速开始](#快速开始) · [数据与结果](docs/data-and-results.md) · [验证记录](docs/validation.md) · [构建说明](docs/building.md) · [参与贡献](CONTRIBUTING.md)
 
 ![CellGemma Desktop 深色工作台（默认）](docs/images/workspace-dark.png)
 
